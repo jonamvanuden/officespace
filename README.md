@@ -12,7 +12,11 @@ python3 -m http.server 8080   # then open http://localhost:8080
 
 ## Deploy
 
-Served by nginx from `/srv/officespace` on the server.
+Every push to `main` deploys via GitHub Actions (`.github/workflows/deploy.yml`, secrets `SSH_HOST`, `SSH_USER`, `SSH_KEY`), which runs `deploy/setup-server.sh` on the server:
 
-- First time: `sudo bash deploy/setup-server.sh`, then point DNS for `stopslop.so` (A record for `@` and `www`) at the server and run `certbot --nginx -d stopslop.so -d www.stopslop.so`.
-- Updates: `git -C /srv/officespace pull`. Static files need no restart.
+- pulls `/srv/officespace`
+- runs the site as systemd service `officespace` (`deploy/serve.py`) on a free local port, picked once from 3150–3250 and kept in `/srv/officespace/.port`
+- writes the nginx site for `stopslop.so` + `www`, proxying to that port and reusing the existing certificate in `/etc/letsencrypt/live/stopslop.so*` (http only if there is none)
+- checks that `https://stopslop.so` answers 200 through nginx
+
+Logs: `journalctl -u officespace -f`.
