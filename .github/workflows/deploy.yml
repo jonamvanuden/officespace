@@ -12,17 +12,36 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Pull on server and refresh nginx
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }} # only needed if the key has one
-          script: |
+      - name: SSH key + diagnostics
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PASSPHRASE: ${{ secrets.SSH_PASSPHRASE }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          if [ -n "$SSH_PASSPHRASE" ]; then
+            ssh-keygen -p -P "$SSH_PASSPHRASE" -N "" -f ~/.ssh/id_deploy >/dev/null || echo "::warning::SSH_PASSPHRASE did not unlock the key"
+          fi
+          # fingerprints are not secret: compare with `ssh-keygen -lf ~/.ssh/officespace_deploy` on your Mac
+          echo "key fingerprint:  $(ssh-keygen -lf ~/.ssh/id_deploy 2>&1)"
+          echo "user: '${SSH_USER}' (${#SSH_USER} chars) · host: ${#SSH_HOST} chars"
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Pull on server, (re)start service, refresh nginx
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -o IdentitiesOnly=yes -o BatchMode=yes -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" '
             set -e
             if [ ! -d /srv/officespace/.git ]; then
-              git clone https://github.com/jonamvanuden/officespace.git /srv/officespace
+              git clone -q https://github.com/jonamvanuden/officespace.git /srv/officespace
             fi
+            git -C /srv/officespace fetch -q origin main && git -C /srv/officespace reset -q --hard origin/main
             bash /srv/officespace/deploy/setup-server.sh
+          ' || { echo "---- ssh debug"; ssh -vv -o IdentitiesOnly=yes -o BatchMode=yes -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" true 2>&1 | grep -E "Offering|Authentications|Server accepts|denied|Connecting to|Authenticated" ; exit 1; }
