@@ -41,6 +41,17 @@ After you edit it, run `systemctl restart bsky-listener stopslop-trends-dashboar
 
 Settings live in `/var/lib/stopslop-trends/config.json`, edited from the dashboard. Logs: `journalctl -u bsky-listener -f`.
 
+### Signal Globe (`/globe`): hub for the public views
+
+`trends/globe.html` is an information planet: a holographic Earth (1° land mask embedded in the page, no texture download) that you can rotate and zoom. Geography is only used where it is real:
+
+- **surface beacons** sit at the real coordinates of places that appear in trending terms (built-in gazetteer of ~150 countries and cities, EN/DE/NL names). They show what people are talking about, never where they are.
+- **satellites** are topic clusters. A cluster that mentions a place is tethered above it; the rest orbit.
+- **the equator ring** is the language mix, clearly labeled as language, not location.
+- **arcs** with moving particles connect clusters that share posts.
+
+Click a satellite or beacon for details and links into Pulse, City, Story and Galaxy. `/globe?demo=1` shows generated data.
+
 ### Public trend pulse (`/pulse`)
 
 `trends/pulse.html` is a public three.js view of the trends, in a sci-fi HUD style. Trending terms are grouped into clusters based on which terms appear together in silver posts (`trends/pulse.py`). Each cluster shows its lift, its growth over the last hour and how close it is to its 6-hour peak; a co-occurrence graph links related clusters. Data comes from `GET /api/public/pulse` (no login, cached 60 s). Only terms and counts are returned, never post text or accounts, and hidden terms from the dashboard are left out. Open `/pulse?demo=1` to see it with generated data; `?lang=en` filters by language.

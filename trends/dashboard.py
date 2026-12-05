@@ -276,7 +276,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_file("dashboard.html", "text/html; charset=utf-8")
         if u.path in ("/pulse", "/pulse/"):
             return self.send_file("pulse.html", "text/html; charset=utf-8")
-        for page in ("city", "story", "galaxy"):
+        for page in ("city", "story", "galaxy", "globe"):
             if u.path in (f"/{page}", f"/{page}/"):
                 return self.send_file(f"{page}.html", "text/html; charset=utf-8")
         if u.path in ("/api/public/stories", "/api/public/story", "/api/public/galaxy"):
