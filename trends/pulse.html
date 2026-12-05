@@ -61,6 +61,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ice);font:600 15
 #brand{left:22px;top:18px}
 #brand h1{margin:0;font:700 clamp(18px,2.1vw,26px)/1 var(--disp);letter-spacing:.16em;color:var(--ice);text-shadow:0 0 14px rgba(56,225,255,.8)}
 #brand h1 em{font-style:normal;color:var(--cy)}
+#brand nav{margin-top:8px;display:flex;gap:6px}
+#brand nav a{font:500 11px var(--disp);letter-spacing:.18em;color:var(--dim);text-decoration:none;border:1px solid var(--edge2);padding:4px 9px}
+#brand nav a.on,#brand nav a:hover{color:var(--cy);border-color:var(--cy)}
 #brand .sub{margin-top:7px;font:12.5px var(--mono);color:var(--dim);letter-spacing:.08em;display:flex;gap:14px;flex-wrap:wrap}
 .live{color:#7dffb2}.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7dffb2;box-shadow:0 0 8px #7dffb2;margin-right:6px;vertical-align:1px;animation:blink 1.6s infinite}
 .demo{color:var(--amb)}.demo::before{background:var(--amb);box-shadow:0 0 8px var(--amb)}
@@ -73,7 +76,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ice);font:600 15
 .stat .d{font:12.5px var(--mono);color:var(--dim);margin-top:2px}
 .up{color:var(--amb)!important}.down{color:#7aa8ff!important}
 
-#list{left:22px;top:104px;width:330px;max-height:calc(100vh - 250px);overflow:auto;scrollbar-width:thin}
+#list{left:22px;top:128px;width:330px;max-height:calc(100vh - 250px);overflow:auto;scrollbar-width:thin}
 .row{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;padding:7px 6px;cursor:pointer;border-left:2px solid transparent;transition:background .2s,border-color .2s}
 .row:hover,.row.sel{background:rgba(56,225,255,.08);border-left-color:var(--cy)}
 .row .i{font:12px var(--mono);color:var(--dim)}
@@ -144,6 +147,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ice);font:600 15
 <header class="hud" id="brand">
   <h1>TREND <em>PULSE</em></h1>
   <div class="sub"><span id="feed" class="live">LINKING FIREHOSE</span><span id="clock">--:--:-- UTC</span><span id="upd"></span></div>
+  <nav><a href="/pulse" class="on">PULSE</a><a href="/city">CITY</a></nav>
 </header>
 
 <section class="hud" id="stats">

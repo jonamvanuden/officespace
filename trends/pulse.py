@@ -90,8 +90,17 @@ def build_pulse(ch: common.ClickHouse, lang: str) -> dict:
             FROM gold_term_minute WHERE bucket >= toDateTime({{h0:UInt32}}) AND {lc} AND term IN {{top:Array(String)}}
             GROUP BY term, t""", top=top, h0=h0, lang=lang)
 
+    authors = []
+    if top:
+        authors = ch.query(f"""
+            SELECT term, toUInt64(uniq(did)) AS authors, round(avg(is_reply), 3) AS reply_share FROM (
+                SELECT did, is_reply, arrayJoin(arrayIntersect(terms, {{top:Array(String)}})) AS term FROM silver_posts
+                WHERE event_time >= toDateTime({{r0:UInt32}}) AND {lc} AND hasAny(terms, {{top:Array(String)}})
+            ) GROUP BY term""", top=top, r0=r0, lang=lang)
+
     clusters, links = cluster_terms(terms, pairs)
     attach_series(clusters, series, h0, now)
+    attach_term_stats(clusters, series, authors, h0, now)
     return {
         "generated_at": now,
         "lang": lang,
@@ -200,3 +209,24 @@ def attach_series(clusters: list[dict], series: list[dict], h0: int, now: int) -
     for c in clusters:
         c["series_start"] = steps[0] if steps else h0
         c["series_step_min"] = STEP_MIN
+
+
+def attach_term_stats(clusters: list[dict], series: list[dict], authors: list[dict], h0: int, now: int) -> None:
+    """Per-term extras for the city view: unique authors, reply share, velocity, freshness, 6 h series."""
+    steps = list(range(h0 - h0 % (STEP_MIN * 60), now + 1, STEP_MIN * 60))
+    per_term: dict[str, dict[int, int]] = {}
+    for r in series:
+        per_term.setdefault(r["term"], {})[r["t"]] = r["n"]
+    who = {a["term"]: a for a in authors}
+    for c in clusters:
+        for m in c["terms"]:
+            pts = [per_term.get(m["term"], {}).get(t, 0) for t in steps]
+            cur = pts[-2] if len(pts) > 1 else 0
+            prev = pts[-8] if len(pts) >= 8 else (pts[0] if pts else 0)
+            mean = sum(pts) / len(pts) if pts else 0
+            a = who.get(m["term"], {})
+            m["authors"] = a.get("authors", 0)
+            m["reply_share"] = a.get("reply_share", 0.0)
+            m["velocity"] = round((cur - prev) / max(prev, 1), 3)
+            m["fresh"] = round(cur / mean, 3) if mean else 0.0      # activity now vs. its 6 h average
+            m["series"] = pts

@@ -274,6 +274,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_file("dashboard.html", "text/html; charset=utf-8")
         if u.path in ("/pulse", "/pulse/"):
             return self.send_file("pulse.html", "text/html; charset=utf-8")
+        if u.path in ("/city", "/city/"):
+            return self.send_file("city.html", "text/html; charset=utf-8")
         if u.path == "/api/public/pulse":
             p = {k: v[0] for k, v in parse_qs(u.query).items()}
             try:

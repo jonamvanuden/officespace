@@ -45,4 +45,6 @@ Settings live in `/var/lib/stopslop-trends/config.json`, edited from the dashboa
 
 `trends/pulse.html` is a public three.js view of the trends, in a sci-fi HUD style. Trending terms are grouped into clusters based on which terms appear together in silver posts (`trends/pulse.py`). Each cluster shows its lift, its growth over the last hour and how close it is to its 6-hour peak; a co-occurrence graph links related clusters. Data comes from `GET /api/public/pulse` (no login, cached 60 s). Only terms and counts are returned, never post text or accounts, and hidden terms from the dashboard are left out. Open `/pulse?demo=1` to see it with generated data; `?lang=en` filters by language.
 
+`trends/city.html` (`/city`) is the Internet City view, built from the same data. Districts are clusters and buildings are topics: height is mentions, width is unique authors, construction speed is acceleration, lit windows are recent activity, traffic between districts follows shared posts, and demolition marks topics that are losing attention. A construction log lists what changed. `/city?demo=1` runs a live simulation.
+
 Local dev: `TRENDS_STATE_DIR=/tmp/trends python3 trends/dashboard.py --port 3260 --env-file ./trends.env`
