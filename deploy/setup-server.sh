@@ -55,9 +55,28 @@ for i in $(seq 1 20); do curl -fsS -o /dev/null "http://127.0.0.1:$PORT/" && bre
 curl -fsS -o /dev/null "http://127.0.0.1:$PORT/" || { journalctl -u officespace -n 30 --no-pager; exit 1; }
 echo "service up on 127.0.0.1:$PORT"
 
+# ------------------------------------------------------------------ trend discoverer (listener + /dashboard)
+TRENDS_OK=1
+bash "$DIR/deploy/setup-trends.sh" || { TRENDS_OK=0; echo "⚠️  trends setup failed (site deploy continues)"; }
+DPORT=$(cat /var/lib/stopslop-trends/.dashport 2>/dev/null || true)
+
 # ------------------------------------------------------------------ nginx (reuse the existing certificate)
 CERT_DIR=$(ls -d /etc/letsencrypt/live/$DOMAIN* 2>/dev/null | head -1 || true)
-PROXY="
+DASH=""
+if [ -n "$DPORT" ]; then
+  DASH="
+    location ~ ^/(dashboard|api)(/|$) {
+        proxy_pass http://127.0.0.1:$DPORT;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 60s;
+        add_header X-Robots-Tag \"noindex, nofollow\" always;
+    }"
+fi
+PROXY="$DASH
     location / {
         proxy_pass http://127.0.0.1:$PORT;
         proxy_http_version 1.1;
@@ -121,3 +140,15 @@ code=$(curl -s -o /dev/null -w '%{http_code}' -k --resolve "$DOMAIN:443:127.0.0.
 echo "https://$DOMAIN → HTTP $code"
 [ "$code" = 200 ] || { echo "nginx does not serve the site yet"; exit 1; }
 echo "✓ officespace live on $DOMAIN (service officespace, port $PORT)"
+
+if [ -n "$DPORT" ]; then
+  if [ -n "$CERT_DIR" ]; then
+    dcode=$(curl -s -o /dev/null -w '%{http_code}' -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/dashboard" || true)
+  else
+    dcode=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $DOMAIN" "http://127.0.0.1/dashboard" || true)
+  fi
+  echo "https://$DOMAIN/dashboard → HTTP $dcode"
+  [ "$dcode" = 200 ] || TRENDS_OK=0
+fi
+[ "$TRENDS_OK" = 1 ] || { echo "✗ trends / dashboard not healthy — see output above"; exit 1; }
+echo "✓ dashboard live on https://$DOMAIN/dashboard"

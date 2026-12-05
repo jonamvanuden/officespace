@@ -20,3 +20,25 @@ Every push to `main` deploys via GitHub Actions (`.github/workflows/deploy.yml`,
 - checks that `https://stopslop.so` answers 200 through nginx
 
 Logs: `journalctl -u officespace -f`.
+
+## Trend discoverer (`trends/`, live at `/dashboard`)
+
+A Bluesky Jetstream firehose listener that writes into ClickHouse using a medallion layout, plus a password-protected dashboard at **https://stopslop.so/dashboard**.
+
+- `trends/listener.py`: systemd service `bsky-listener`. Writes every raw event to **bronze** (`bronze_events`) and every parsed post with its extracted terms to **silver** (`silver_posts`). **Gold** (`gold_term_minute`, `gold_posts_minute`, `gold_term_hour`) is kept up to date by ClickHouse materialized views. After a restart it resumes from the last saved event.
+- `trends/dashboard.py` + `dashboard.html`: systemd service `stopslop-trends-dashboard`, which nginx proxies for `/dashboard` and `/api/`. Shows listener status with start/stop/restart, posts per minute, trending terms (spiking or most used), a term explorer with sample posts, layer sizes, and settings: languages, collections, stopwords and hidden terms. The listener reloads settings live.
+- `trends/schema.sql`: migrated on every deploy.
+- `deploy/setup-trends.sh`: run by `setup-server.sh`. Installs ClickHouse locally (ports 18123/19000, 127.0.0.1 only, max 35% of RAM), sets up the venv in `/opt/stopslop-trends/venv` and the systemd units, and adds a sudoers rule so the dashboard can control the listener.
+
+**Secrets** are kept in `/etc/stopslop/trends.env` on the server, never in git. The file is generated on first deploy with random passwords:
+
+```
+DASH_USER / DASH_PASSWORD   dashboard login
+DASH_SECRET                 session signing key
+CH_URL / CH_USER / CH_PASSWORD / CH_DATABASE
+```
+After you edit it, run `systemctl restart bsky-listener stopslop-trends-dashboard`. To use a remote ClickHouse, point `CH_URL` at it; the local install is then skipped.
+
+Settings live in `/var/lib/stopslop-trends/config.json`, edited from the dashboard. Logs: `journalctl -u bsky-listener -f`.
+
+Local dev: `TRENDS_STATE_DIR=/tmp/trends python3 trends/dashboard.py --port 3260 --env-file ./trends.env`

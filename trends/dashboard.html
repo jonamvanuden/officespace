@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Trends · stopslop.so</title>
+<meta name="theme-color" content="#0d1017">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1017;--ink:#eef1f7;--mute:#98a1b6;--panel:#131721;--panel2:#181d29;--line:rgba(255,255,255,.09);
+  --acc:#6be3ff;--ok:#2fbf71;--warn:#f5a524;--bad:#ff5f6d;--bronze:#d08a4e;--silver:#b8c2d6;--gold:#f1c64b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+h1{font:600 22px/1.1 "Inter Tight",Inter,sans-serif;margin:0}
+h2{font:600 13px Inter,sans-serif;color:var(--mute);margin:0;text-transform:uppercase;letter-spacing:.06em}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}
+.mute{color:var(--mute)}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:9px}
+button{height:34px;padding:0 12px;cursor:pointer;font-weight:600}
+button:hover{border-color:rgba(255,255,255,.25)}
+button.pri{background:var(--acc);color:#0b1020;border-color:transparent}
+button.danger{color:var(--bad)}
+button.sm{height:26px;padding:0 8px;font-size:12px;border-radius:7px}
+button:disabled{opacity:.5;cursor:default}
+select,input{height:34px;padding:0 9px}
+textarea{width:100%;padding:8px 10px;min-height:70px;resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(13,16,23,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .l{display:flex;align-items:center;gap:12px}
+main{max-width:1280px;margin:0 auto;padding:18px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;grid-column:span 12}
+.card>.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}
+@media(max-width:960px){.c4,.c5,.c7,.c8{grid-column:span 12}}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.ok .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}.warn .dot{background:var(--warn)}.bad .dot{background:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{background:var(--panel2);border-radius:10px;padding:9px 11px}
+.kpi b{display:block;font:600 20px "Inter Tight",Inter,sans-serif}
+.kpi span{font-size:12px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ctrls label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.clk{cursor:pointer}tr.clk:hover td{background:rgba(255,255,255,.025)}
+.term{font-weight:600}
+.bar{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc),#a66bff)}
+.tablewrap{overflow:auto;max-height:560px}
+.chart{position:relative;width:100%;height:180px}
+.chart svg{display:block;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#141824;font-size:12px;padding:4px 8px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-120%);display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px}
+.chip button{height:20px;width:20px;padding:0;border:0;background:none;color:var(--mute)}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.chip.sel{cursor:pointer;padding:2px 10px}
+.posts{display:grid;gap:8px;max-height:420px;overflow:auto}
+.post{background:var(--panel2);border-radius:10px;padding:8px 11px;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.post .meta{font-size:12px;color:var(--mute);margin-top:4px}
+mark{background:rgba(107,227,255,.2);color:var(--ink);border-radius:3px}
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:700px){.layers{grid-template-columns:1fr}}
+.layer{border-radius:12px;padding:12px;background:var(--panel2);border-top:3px solid}
+.layer h3{margin:0 0 6px;font:600 15px "Inter Tight",Inter,sans-serif;text-transform:capitalize}
+.layer .t{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:3px 0}
+.err{color:var(--bad);font-size:13px}
+.toast{position:fixed;right:16px;bottom:16px;z-index:20;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;max-width:360px;display:none}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{width:min(340px,100%);display:grid;gap:10px}
+#login input{width:100%;height:42px}
+#login button{height:42px}
+.hidden{display:none!important}
+.empty{color:var(--mute);padding:14px 0;text-align:center}
+</style>
+</head>
+<body>
+
+<section id="login" class="hidden">
+  <form class="card" autocomplete="on">
+    <h1>Trend discoverer</h1>
+    <p class="mute" style="margin:0 0 4px">stopslop.so · sign in</p>
+    <input name="user" placeholder="Username" autocomplete="username" required>
+    <input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="pri" type="submit">Sign in</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+<header>
+  <div class="l"><h1>Trend discoverer</h1><span id="svcPill" class="pill"><span class="dot"></span><span>…</span></span></div>
+  <div class="row"><span class="mute" id="who"></span><button class="sm" id="logout">Sign out</button></div>
+</header>
+
+<main>
+  <!-- listener -->
+  <section class="card c4">
+    <div class="hd"><h2>Firehose listener</h2>
+      <div class="row">
+        <button class="sm" data-act="start">Start</button>
+        <button class="sm" data-act="restart">Restart</button>
+        <button class="sm danger" data-act="stop">Stop</button>
+      </div></div>
+    <div class="kpis">
+      <div class="kpi"><b id="kEps">–</b><span>events / s</span></div>
+      <div class="kpi"><b id="kPps">–</b><span>posts / s → silver</span></div>
+      <div class="kpi"><b id="kLag">–</b><span>lag behind live</span></div>
+      <div class="kpi"><b id="kTot">–</b><span>posts since start</span></div>
+    </div>
+    <p class="mute" style="margin:10px 0 0;font-size:12.5px" id="lInfo"></p>
+    <p class="err" id="lErr" style="margin:6px 0 0"></p>
+  </section>
+
+  <!-- volume -->
+  <section class="card c8">
+    <div class="hd"><h2>Posts per minute</h2>
+      <div class="ctrls">
+        <select id="ovHours"><option value="1">1 h</option><option value="6" selected>6 h</option><option value="24">24 h</option><option value="168">7 d</option></select>
+      </div></div>
+    <div class="chart" id="ovChart"></div>
+    <div class="chips" id="langChips" style="margin-top:10px"></div>
+  </section>
+
+  <!-- trending -->
+  <section class="card c7">
+    <div class="hd"><h2>Trending now</h2>
+      <div class="ctrls">
+        <label>Mode<select id="trMode"><option value="lift">Spiking</option><option value="top">Most used</option></select></label>
+        <label>Window<select id="trRecent"><option value="15">15 min</option><option value="60" selected>1 h</option><option value="180">3 h</option><option value="1440">24 h</option></select></label>
+        <label id="trBaseL">vs. before<select id="trBase"><option value="360">6 h</option><option value="1440" selected>24 h</option><option value="10080">7 d</option></select></label>
+        <label>Kind<select id="trKind"><option value="all">All</option><option value="words">Words</option><option value="phrases">Phrases</option><option value="tags">#tags</option></select></label>
+        <label>Min<input id="trMin" type="number" value="10" min="1" style="width:70px"></label>
+      </div></div>
+    <p class="mute" id="trInfo" style="margin:0 0 8px;font-size:12.5px"></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th class="n">Now</th><th class="n" id="thBase">Before</th><th class="n" id="thScore">Lift</th><th style="width:22%"></th><th></th></tr></thead>
+      <tbody id="trBody"></tbody></table></div>
+  </section>
+
+  <!-- term explorer -->
+  <section class="card c5">
+    <div class="hd"><h2>Term explorer</h2>
+      <form class="ctrls" id="termForm">
+        <input id="termQ" placeholder="term, phrase or #tag" style="width:180px">
+        <select id="termHours"><option value="6">6 h</option><option value="24" selected>24 h</option><option value="168">7 d</option><option value="720">30 d</option></select>
+        <button class="sm" type="submit">Go</button>
+      </form></div>
+    <div id="termBox"><p class="empty">Click a trending term or search one.</p></div>
+  </section>
+
+  <!-- medallion -->
+  <section class="card">
+    <div class="hd"><h2>Medallion layers · ClickHouse</h2><span id="chPill" class="pill"><span class="dot"></span><span>…</span></span></div>
+    <div class="layers" id="layers"></div>
+  </section>
+
+  <!-- settings -->
+  <section class="card">
+    <div class="hd"><h2>Settings</h2><span class="mute" style="font-size:12.5px">Saved settings are picked up by the listener within a few seconds — no restart needed.</span></div>
+    <form id="cfgForm" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <label class="mute">Languages for silver (comma, empty = all)<input name="langs" placeholder="en, de, nl" style="width:100%;margin-top:4px"></label>
+      <label class="mute">Collections into bronze (comma)<input name="collections" style="width:100%;margin-top:4px"></label>
+      <label class="mute">Flush every (seconds)<input name="flush_every" type="number" min="1" max="60" style="width:100%;margin-top:4px"></label>
+      <label class="mute" style="grid-column:1/-1">Extra stopwords (comma or one per line)<textarea name="extra_stopwords"></textarea></label>
+      <div style="grid-column:1/-1"><div class="mute" style="margin-bottom:6px">Hidden terms (not counted from now on, hidden from trending)</div><div class="chips" id="banChips"></div></div>
+      <div style="grid-column:1/-1" class="row"><button class="pri" type="submit">Save settings</button><span id="cfgMsg" class="mute"></span></div>
+    </form>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'–':n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':Math.round(n).toLocaleString();
+const bytes=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':b>=1e6?(b/1e6).toFixed(1)+' MB':b>=1e3?(b/1e3).toFixed(0)+' kB':(b||0)+' B';
+const ago=t=>{if(!t)return'never';const s=Date.now()/1e3-t;return s<90?Math.round(s)+'s ago':s<5400?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago'};
+let lang='',cfg=null,timers=[];
+
+function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.style.color=bad?'var(--bad)':'';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4000)}
+
+async function api(path,opts={}){
+  const r=await fetch(path,{credentials:'same-origin',...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});
+  const j=await r.json().catch(()=>({error:'bad response ('+r.status+')'}));
+  if(r.status===401&&!path.endsWith('/login')){showLogin();throw new Error('login required')}
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+  return j;
+}
+const post=(p,b)=>api(p,{method:'POST',body:JSON.stringify(b||{})});
+
+/* ---------- login ---------- */
+function showLogin(){timers.forEach(clearInterval);timers=[];$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}
+$('#login form').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;$('#loginErr').textContent='';
+  try{const r=await post('/api/login',{user:f.user.value,password:f.password.value});f.password.value='';$('#who').textContent=r.user;start()}
+  catch(err){$('#loginErr').textContent=err.message}
+});
+$('#logout').onclick=async()=>{await post('/api/logout').catch(()=>{});showLogin()};
+
+/* ---------- chart ---------- */
+function lineChart(el,pts,stepMin,color){
+  el.innerHTML='';
+  if(!pts.length){el.innerHTML='<p class="empty">No data yet.</p>';return}
+  const W=el.clientWidth||600,H=el.clientHeight||180,P={l:44,r:8,t:8,b:22};
+  const xs=pts.map(p=>p.t),ys=pts.map(p=>p.n);
+  const x0=Math.min(...xs),x1=Math.max(...xs)||x0+1,ymax=Math.max(...ys,1)*1.1;
+  const X=t=>P.l+(t-x0)/((x1-x0)||1)*(W-P.l-P.r),Y=v=>H-P.b-v/ymax*(H-P.t-P.b);
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+','+Y(p.n).toFixed(1)).join('');
+  const area=d+`L${X(x1)},${H-P.b}L${X(x0)},${H-P.b}Z`;
+  const ticksY=[0,.5,1].map(f=>ymax/1.1*f);
+  const span=x1-x0,tf=span>2*86400?{month:'short',day:'numeric'}:{hour:'2-digit',minute:'2-digit'};
+  const ticksX=[0,.25,.5,.75,1].map(f=>x0+span*f);
+  const c=color||'#6be3ff';
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+   <defs><linearGradient id="g${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+   ${ticksY.map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${P.l-6}" y="${Y(v)+4}" fill="#98a1b6" font-size="11" text-anchor="end">${fmt(v/stepMin)}</text>`).join('')}
+   ${ticksX.map(t=>`<text x="${X(t)}" y="${H-5}" fill="#98a1b6" font-size="11" text-anchor="middle">${new Date(t*1e3).toLocaleString([],tf)}</text>`).join('')}
+   <path d="${area}" fill="url(#g${el.id})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+   <line class="hl" y1="${P.t}" y2="${H-P.b}" stroke="rgba(255,255,255,.3)" visibility="hidden"/></svg><div class="tip"></div>`;
+  const svg=el.querySelector('svg'),tip=el.querySelector('.tip'),hl=el.querySelector('.hl');
+  svg.addEventListener('pointermove',e=>{
+    const r=svg.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*W;
+    let best=pts[0];for(const p of pts)if(Math.abs(X(p.t)-mx)<Math.abs(X(best.t)-mx))best=p;
+    hl.setAttribute('x1',X(best.t));hl.setAttribute('x2',X(best.t));hl.setAttribute('visibility','visible');
+    tip.style.display='block';tip.style.left=X(best.t)/W*100+'%';tip.style.top=Y(best.n)/H*100+'%';
+    tip.textContent=`${new Date(best.t*1e3).toLocaleString([],{weekday:'short',hour:'2-digit',minute:'2-digit'})} · ${fmt(best.n/stepMin)}/min`;
+  });
+  svg.addEventListener('pointerleave',()=>{tip.style.display='none';hl.setAttribute('visibility','hidden')});
+}
+
+/* ---------- listener status ---------- */
+async function loadStatus(){
+  try{
+    const {listener:l,clickhouse}=await api('/api/status');
+    const svc=l.service,live=svc==='active'&&l.connected&&!l.stale;
+    const cls=live?'ok':svc==='active'?'warn':'bad';
+    $('#svcPill').className='pill '+cls;
+    $('#svcPill span:last-child').textContent=live?'live':svc==='active'?(l.stale?'stalled':'connecting'):svc;
+    $('#chPill').className='pill '+(clickhouse?'ok':'bad');$('#chPill span:last-child').textContent=clickhouse?'connected':'unreachable';
+    const running=svc==='active';
+    $('#kEps').textContent=running?fmt(l.events_per_s):'–';$('#kPps').textContent=running?fmt(l.posts_per_s):'–';
+    $('#kLag').textContent=running&&l.lag_s!=null?(l.lag_s<120?l.lag_s.toFixed(1)+'s':Math.round(l.lag_s/60)+' min'):'–';
+    $('#kTot').textContent=fmt(l.posts_total);
+    $('#lInfo').innerHTML=[l.host?`via <span class="mono">${esc(l.host)}</span>`:'',l.service_since?`service since ${esc(l.service_since)}`:'',
+      l.reconnects?`${l.reconnects} reconnects`:'',l.last_flush?`last write ${ago(l.last_flush)}`:''].filter(Boolean).join(' · ');
+    $('#lErr').textContent=l.last_error&&Date.now()/1e3-l.last_error_at<3600?`Last error ${ago(l.last_error_at)}: ${l.last_error}`:'';
+    document.querySelector('[data-act=start]').disabled=running;
+    document.querySelector('[data-act=stop]').disabled=!running;
+  }catch(e){if(e.message!=='login required')$('#lErr').textContent=e.message}
+}
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=async()=>{
+  const a=b.dataset.act;if(a==='stop'&&!confirm('Stop the firehose listener? No data is collected while it is stopped (it catches up on start, up to Jetstream’s ~24 h buffer).'))return;
+  b.disabled=true;try{await post('/api/listener/'+a);toast('Listener '+a+(a==='stop'?'ped':'ed'))}catch(e){toast(e.message,true)}finally{b.disabled=false;loadStatus()}
+});
+
+/* ---------- overview ---------- */
+async function loadOverview(){
+  try{
+    const o=await api(`/api/overview?hours=${$('#ovHours').value}&lang=${encodeURIComponent(lang)}`);
+    lineChart($('#ovChart'),o.series,o.step_min);
+    const tot=o.langs.reduce((a,b)=>a+b.n,0)||1;
+    $('#langChips').innerHTML=`<span class="chip sel ${lang?'':'on'}" data-l="">All</span>`+o.langs.map(r=>`<span class="chip sel ${lang===r.lang?'on':''}" data-l="${esc(r.lang)}">${esc(r.lang)} <span class="mute">${Math.round(r.n/tot*100)}%</span></span>`).join('');
+    $('#langChips').querySelectorAll('[data-l]').forEach(c=>c.onclick=()=>{lang=c.dataset.l;loadOverview();loadTrending();const q=$('#termQ').value.trim();if(q)loadTerm(q)});
+  }catch(e){if(e.message!=='login required')$('#ovChart').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+$('#ovHours').onchange=loadOverview;
+
+/* ---------- trending ---------- */
+async function loadTrending(){
+  const mode=$('#trMode').value,top=mode==='top';
+  $('#trBaseL').classList.toggle('hidden',top);$('#thBase').classList.toggle('hidden',top);
+  $('#thScore').textContent=top?'':'Lift';$('#thScore').classList.toggle('hidden',top);
+  try{
+    const q=`lang=${encodeURIComponent(lang)}&kind=${$('#trKind').value}&min=${$('#trMin').value||1}&limit=60`;
+    const r=top?await api(`/api/top?minutes=${$('#trRecent').value}&${q}`)
+               :await api(`/api/trending?recent=${$('#trRecent').value}&baseline=${$('#trBase').value}&${q}`);
+    const rows=top?r.terms.map(t=>({term:t.term,recent:t.n})):r.terms;
+    $('#trInfo').textContent=top?'':`${fmt(r.recent_posts)} posts in window vs. ${fmt(r.baseline_posts)} before · lift = share now ÷ share before`;
+    const max=Math.max(...rows.map(x=>top?x.recent:x.lift),1);
+    $('#trBody').innerHTML=rows.length?rows.map(x=>`<tr class="clk" data-t="${esc(x.term)}">
+      <td class="term">${esc(x.term)}</td><td class="n">${fmt(x.recent)}</td>
+      ${top?'':`<td class="n mute">${fmt(x.base)}</td><td class="n">${x.lift>=100?Math.round(x.lift):x.lift.toFixed(1)}×</td>`}
+      <td><div class="bar" style="width:${Math.max(3,(top?x.recent:x.lift)/max*100)}%"></div></td>
+      <td><button class="sm" data-ban="${esc(x.term)}" title="Hide this term">Hide</button></td></tr>`).join('')
+      :`<tr><td colspan="6" class="empty">Nothing above the minimum yet — lower “Min” or wait for more data.</td></tr>`;
+    $('#trBody').querySelectorAll('tr[data-t]').forEach(tr=>tr.onclick=e=>{if(e.target.dataset.ban)return;$('#termQ').value=tr.dataset.t;loadTerm(tr.dataset.t)});
+    $('#trBody').querySelectorAll('[data-ban]').forEach(b=>b.onclick=async e=>{e.stopPropagation();try{cfg=await post('/api/ban',{term:b.dataset.ban});renderBans();loadTrending();toast(`“${b.dataset.ban}” hidden`)}catch(err){toast(err.message,true)}});
+  }catch(e){if(e.message!=='login required')$('#trBody').innerHTML=`<tr><td colspan="6" class="err">${esc(e.message)}</td></tr>`}
+}
+['#trMode','#trRecent','#trBase','#trKind','#trMin'].forEach(s=>$(s).onchange=loadTrending);
+
+/* ---------- term explorer ---------- */
+async function loadTerm(term){
+  const box=$('#termBox');box.innerHTML='<p class="empty">Loading…</p>';
+  try{
+    const r=await api(`/api/term?term=${encodeURIComponent(term)}&hours=${$('#termHours').value}&lang=${encodeURIComponent(lang)}`);
+    const total=r.series.reduce((a,b)=>a+b.n,0);
+    const words=r.term.replace(/^#/,'').split(' ').filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    const re=words.length?new RegExp('('+words.join('|')+')','gi'):null;
+    box.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="term" style="font-size:16px">${esc(r.term)}</span><span class="mute">${fmt(total)} posts</span></div>
+      <div class="chart" id="termChart" style="height:150px"></div>
+      <div class="chips" style="margin:8px 0 10px">${r.langs.map(l=>`<span class="chip" style="padding-right:10px">${esc(l.lang)} <span class="mute">${fmt(l.n)}</span></span>`).join('')}</div>
+      <div class="posts">${r.posts.length?r.posts.map(p=>`<div class="post">${re?esc(p.text).replace(re,'<mark>$1</mark>'):esc(p.text)}
+        <div class="meta">${esc(p.lang)} · ${ago(p.t)} · <a href="https://bsky.app/profile/${encodeURIComponent(p.did)}/post/${encodeURIComponent(p.rkey)}" target="_blank" rel="noopener">open on Bluesky</a></div></div>`).join('')
+        :'<p class="empty">No recent posts in silver for this term.</p>'}</div>`;
+    lineChart($('#termChart'),r.series,r.step_min,'#a66bff');
+  }catch(e){if(e.message!=='login required')box.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+$('#termForm').onsubmit=e=>{e.preventDefault();const q=$('#termQ').value.trim();if(q)loadTerm(q)};
+
+/* ---------- layers ---------- */
+async function loadLayers(){
+  try{
+    const {tables}=await api('/api/layers');
+    const groups={bronze:{c:'var(--bronze)',d:'Raw Jetstream events, kept 14 days'},silver:{c:'var(--silver)',d:'Clean, deduped posts + terms, kept 90 days'},gold:{c:'var(--gold)',d:'Minute & hour counts for trends, kept 1 year'}};
+    $('#layers').innerHTML=Object.entries(groups).map(([k,g])=>{
+      const ts=tables.filter(t=>t.layer===k),latest=Math.max(0,...ts.map(t=>t.latest||0));
+      return `<div class="layer" style="border-top-color:${g.c}"><h3>${k}</h3><div class="mute" style="font-size:12.5px;margin-bottom:6px">${g.d}</div>
+      ${ts.map(t=>`<div class="t"><span class="mono">${esc(t.table)}</span><span>${fmt(t.rows)} rows · ${bytes(t.bytes)}${t.raw_bytes?` <span class="mute">(${(t.raw_bytes/Math.max(t.bytes,1)).toFixed(1)}×)</span>`:''}</span></div>`).join('')}
+      <div class="t mute"><span>latest data</span><span>${latest?ago(latest):'none yet'}</span></div></div>`}).join('');
+  }catch(e){if(e.message!=='login required')$('#layers').innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+
+/* ---------- settings ---------- */
+const list=s=>s.split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+function renderBans(){
+  $('#banChips').innerHTML=cfg.ban_terms.length?cfg.ban_terms.map(t=>`<span class="chip">${esc(t)}<button type="button" title="Show again" data-unban="${esc(t)}">×</button></span>`).join(''):'<span class="mute">None — use “Hide” in the trending list.</span>';
+  $('#banChips').querySelectorAll('[data-unban]').forEach(b=>b.onclick=async()=>{try{cfg=await post('/api/unban',{term:b.dataset.unban});renderBans();loadTrending()}catch(e){toast(e.message,true)}});
+}
+async function loadConfig(){
+  cfg=await api('/api/config');const f=$('#cfgForm');
+  f.langs.value=cfg.langs.join(', ');f.collections.value=cfg.collections.join(', ');f.flush_every.value=cfg.flush_every;f.extra_stopwords.value=cfg.extra_stopwords.join(', ');
+  renderBans();
+}
+$('#cfgForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;
+  try{cfg=await post('/api/config',{langs:list(f.langs.value),collections:list(f.collections.value),flush_every:+f.flush_every.value,extra_stopwords:list(f.extra_stopwords.value)});
+    $('#cfgMsg').textContent='Saved ✓';setTimeout(()=>$('#cfgMsg').textContent='',3000);loadConfig()}
+  catch(err){$('#cfgMsg').innerHTML=`<span class="err">${esc(err.message)}</span>`}
+};
+
+/* ---------- boot ---------- */
+function start(){
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+  loadStatus();loadOverview();loadTrending();loadLayers();loadConfig().catch(()=>{});
+  timers.forEach(clearInterval);
+  timers=[setInterval(loadStatus,5000),setInterval(loadOverview,60000),setInterval(loadTrending,60000),setInterval(loadLayers,120000)];
+}
+addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(loadOverview,200)});
+api('/api/me').then(r=>{if(r.user){$('#who').textContent=r.user;start()}else showLogin()}).catch(showLogin);
+})();
+</script>
+</body>
+</html>

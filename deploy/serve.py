@@ -12,7 +12,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
-BLOCKED_PREFIXES = ("/.", "/deploy", "/README")
+BLOCKED_PREFIXES = ("/.", "/deploy", "/README", "/trends")
 EXTENSIONS = {".html", ".js", ".css", ".png", ".jpg", ".jpeg", ".webp", ".svg", ".ico", ".json", ".glb", ".gltf", ".woff2", ".txt"}
 
 
