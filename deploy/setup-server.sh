@@ -138,7 +138,14 @@ systemctl reload nginx
 code=$(curl -s -o /dev/null -w '%{http_code}' -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/" || true)
 [ -n "$CERT_DIR" ] || code=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $DOMAIN" "http://127.0.0.1/" || true)
 echo "https://$DOMAIN → HTTP $code"
-[ "$code" = 200 ] || { echo "nginx does not serve the site yet"; exit 1; }
+if [ "$code" != 200 ]; then
+  echo "nginx does not serve the site yet — diagnostics:"
+  ss -ltnp | grep -E ':(80|443) ' | sed 's/^/   /' || true
+  nginx -T 2>/dev/null | grep -nE "^# configuration file|server_name|listen |default_server" | grep -B1 -A3 -iE "stopslop|default_server" | head -40 | sed 's/^/   /'
+  ls -la /etc/letsencrypt/live/ 2>&1 | sed 's/^/   /'
+  curl -s -D - -o /dev/null -H "Host: $DOMAIN" "http://127.0.0.1/" | head -5 | sed 's/^/   /'
+  exit 1
+fi
 echo "✓ officespace live on $DOMAIN (service officespace, port $PORT)"
 
 if [ -n "$DPORT" ]; then

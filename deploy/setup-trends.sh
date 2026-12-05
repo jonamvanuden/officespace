@@ -70,10 +70,17 @@ EOF
 <!-- written by officespace/deploy/setup-trends.sh: local default user may create users (server listens on 127.0.0.1 only) -->
 <clickhouse><users><default><access_management>1</access_management></default></users></clickhouse>
 EOF
+  ch_logs() {
+    echo "---- clickhouse-server diagnostics"
+    free -m | sed 's/^/   /'; df -h /var/lib | sed 's/^/   /'
+    journalctl -u clickhouse-server -n 25 --no-pager | sed 's/^/   /'
+    tail -n 40 /var/log/clickhouse-server/clickhouse-server.err.log 2>/dev/null | cut -c1-400 | sed 's/^/   /'
+    ss -ltnp | grep -E ':(18123|19000|9000|8123|9009) ' | sed 's/^/   port in use: /' || true
+  }
   systemctl enable --quiet clickhouse-server
-  systemctl restart clickhouse-server
+  systemctl restart clickhouse-server || { ch_logs; exit 1; }
   for i in $(seq 1 60); do curl -fsS -o /dev/null "http://127.0.0.1:$CH_HTTP_PORT/ping" && break; sleep 1; done
-  curl -fsS -o /dev/null "http://127.0.0.1:$CH_HTTP_PORT/ping" || { journalctl -u clickhouse-server -n 40 --no-pager; exit 1; }
+  curl -fsS -o /dev/null "http://127.0.0.1:$CH_HTTP_PORT/ping" || { ch_logs; exit 1; }
 
   chq() { clickhouse-client --port $CH_TCP_PORT -q "$1"; }
   pw=${CH_PASSWORD//\'/\\\'}
