@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import common
+import pulse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SERVICE = "bsky-listener"
@@ -234,11 +235,22 @@ class Handler(BaseHTTPRequestHandler):
         c = SimpleCookie(self.headers.get("Cookie", ""))
         return check_session(c[COOKIE].value if COOKIE in c else None)
 
-    def send_json(self, code: int, data, cookie: str | None = None) -> None:
+    def send_file(self, name: str, ctype: str) -> None:
+        with open(os.path.join(HERE, name), "rb") as f:
+            body = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_json(self, code: int, data, cookie: str | None = None, cache: str = "no-store") -> None:
         body = json.dumps(data, ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         if cookie is not None:
             self.send_header("Set-Cookie", cookie)
         self.send_header("Content-Length", str(len(body)))
@@ -259,16 +271,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         u = urlparse(self.path)
         if u.path in ("/dashboard", "/dashboard/"):
-            with open(os.path.join(HERE, "dashboard.html"), "rb") as f:
-                body = f.read()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Cache-Control", "no-cache")
-            self.send_header("X-Frame-Options", "DENY")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-            return
+            return self.send_file("dashboard.html", "text/html; charset=utf-8")
+        if u.path in ("/pulse", "/pulse/"):
+            return self.send_file("pulse.html", "text/html; charset=utf-8")
+        if u.path == "/api/public/pulse":
+            p = {k: v[0] for k, v in parse_qs(u.query).items()}
+            try:
+                data = pulse.get_pulse(self.ch, p.get("lang", ""))
+            except common.ClickHouseError:
+                return self.send_json(503, {"error": "trend data is offline right now"})
+            return self.send_json(200, data, cache="public, max-age=30")
         if u.path == "/api/me":
             return self.send_json(200, {"user": self.user()})
         if not self.user():

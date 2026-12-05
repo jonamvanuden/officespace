@@ -65,7 +65,7 @@ CERT_DIR=$(ls -d /etc/letsencrypt/live/$DOMAIN* 2>/dev/null | head -1 || true)
 DASH=""
 if [ -n "$DPORT" ]; then
   DASH="
-    location ~ ^/(dashboard|api)(/|$) {
+    location ~ ^/(dashboard|pulse|api)(/|$) {
         proxy_pass http://127.0.0.1:$DPORT;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
@@ -73,7 +73,6 @@ if [ -n "$DPORT" ]; then
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
         proxy_read_timeout 60s;
-        add_header X-Robots-Tag \"noindex, nofollow\" always;
     }"
 fi
 PROXY="$DASH
