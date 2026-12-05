@@ -40,6 +40,17 @@ chown root:$SVC_USER $ENV_FILE
 chmod 640 $ENV_FILE
 set -a; . $ENV_FILE; set +a
 
+# ------------------------------------------------------------------ disk guard
+apt-get clean -q 2>/dev/null || true   # cached .deb downloads only
+free_gb=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+if [ "${free_gb:-0}" -lt 3 ]; then
+  echo "✗ only ${free_gb} GB free on / — not starting ClickHouse / the listener. Biggest folders:"
+  du -xh --max-depth=2 / 2>/dev/null | sort -rh | head -25 | sed 's/^/   /'
+  journalctl --disk-usage 2>/dev/null | sed 's/^/   /'
+  docker system df 2>/dev/null | sed 's/^/   /' || true
+  exit 1
+fi
+
 # ------------------------------------------------------------------ ClickHouse (only when it should run here)
 if [[ "$CH_URL" =~ ^https?://(127\.0\.0\.1|localhost)(:|/|$) ]]; then
   if ! command -v clickhouse-server >/dev/null; then
