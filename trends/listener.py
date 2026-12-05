@@ -39,6 +39,7 @@ JETSTREAM_HOSTS = [
     "jetstream2.us-west.bsky.network",
 ]
 POST_COLLECTION = "app.bsky.feed.post"
+REPOST_COLLECTION = "app.bsky.feed.repost"
 CURSOR_REWIND_US = 5_000_000  # replay 5s on reconnect
 MAX_BATCH = 20_000
 
@@ -127,7 +128,50 @@ def to_silver(evt: dict, rules: TextRules, langs_filter: set[str] | None) -> dic
             "time_us": int(evt.get("time_us") or time.time() * 1_000_000),
             "created_at": created_at_iso(rec.get("createdAt")), "lang": lang, "langs": langs,
             "text": text, "is_reply": 1 if rec.get("reply") else 0, "has_embed": 1 if rec.get("embed") else 0,
-            "hashtags": tags, "terms": terms}
+            "hashtags": tags, "terms": terms, **post_links(rec)}
+
+
+def _uri(v) -> str:
+    return v if isinstance(v, str) and v.startswith("at://") else ""
+
+
+def post_links(rec: dict) -> dict:
+    """Reply parent/root and quoted post, so stories can be rebuilt as trees."""
+    reply = rec.get("reply") if isinstance(rec.get("reply"), dict) else {}
+    embed = rec.get("embed") if isinstance(rec.get("embed"), dict) else {}
+    quote = ""
+    et = embed.get("$type", "")
+    if et == "app.bsky.embed.record":
+        quote = _uri((embed.get("record") or {}).get("uri"))
+    elif et == "app.bsky.embed.recordWithMedia":
+        quote = _uri(((embed.get("record") or {}).get("record") or {}).get("uri"))
+    if quote and "/app.bsky.feed.post/" not in quote:
+        quote = ""   # quoted lists/feeds/starter packs are not posts
+    return {"reply_parent": _uri((reply.get("parent") or {}).get("uri")),
+            "reply_root": _uri((reply.get("root") or {}).get("uri")), "quote_uri": quote}
+
+
+def to_side_tables(evt: dict, batch: "Batch") -> None:
+    """Reposts, post deletions and handle changes (for story trees, galaxy accounts and deletion handling)."""
+    kind = evt.get("kind")
+    t = int(evt.get("time_us") or 0)
+    did = str(evt.get("did") or "")
+    if kind == "identity":
+        h = (evt.get("identity") or {}).get("handle")
+        if isinstance(h, str) and h:
+            batch.handles.append({"did": did, "handle": h[:253].lower(), "time_us": t})
+        return
+    if kind != "commit":
+        return
+    c = evt.get("commit") or {}
+    col, op = c.get("collection"), c.get("operation")
+    if col == REPOST_COLLECTION and op == "create":
+        subj = _uri(((c.get("record") or {}).get("subject") or {}).get("uri"))
+        if subj:
+            batch.reposts.append({"uri": f"at://{did}/{REPOST_COLLECTION}/{c.get('rkey')}", "did": did,
+                                  "subject_uri": subj, "time_us": t})
+    elif col == POST_COLLECTION and op == "delete":
+        batch.deletes.append({"uri": f"at://{did}/{POST_COLLECTION}/{c.get('rkey')}", "time_us": t})
 
 
 class RecentSet:
@@ -148,6 +192,9 @@ class RecentSet:
 class Batch:
     bronze: list = field(default_factory=list)
     silver: list = field(default_factory=list)
+    reposts: list = field(default_factory=list)
+    deletes: list = field(default_factory=list)
+    handles: list = field(default_factory=list)
     cursor: int = 0
 
 
@@ -160,6 +207,7 @@ def handle_message(raw: str, batch: Batch, seen: RecentSet, rules: TextRules, la
     row = to_silver(evt, rules, langs)
     if row and seen.add(row["uri"]):
         batch.silver.append(row)
+    to_side_tables(evt, batch)
 
 
 def build_url(host: str, cursor: int | None, collections: list[str]) -> str:
@@ -223,6 +271,9 @@ class Listener:
                     # bronze first: if silver fails, bronze still holds everything for a backfill
                     await asyncio.to_thread(self.ch.insert, "bronze_events", b.bronze)
                     await asyncio.to_thread(self.ch.insert, "silver_posts", b.silver)
+                    for table, rows in (("silver_reposts", b.reposts), ("silver_deletes", b.deletes),
+                                        ("silver_handles", b.handles)):
+                        await asyncio.to_thread(self.ch.insert, table, rows)
                     break
                 except common.ClickHouseError as e:
                     self.error(f"ClickHouse write: {e}")

@@ -65,7 +65,7 @@ CERT_DIR=$(ls -d /etc/letsencrypt/live/$DOMAIN* 2>/dev/null | head -1 || true)
 DASH=""
 if [ -n "$DPORT" ]; then
   DASH="
-    location ~ ^/(dashboard|pulse|city|api)(/|$) {
+    location ~ ^/(dashboard|pulse|city|story|galaxy|api)(/|$) {
         proxy_pass http://127.0.0.1:$DPORT;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;

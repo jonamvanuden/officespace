@@ -20,7 +20,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import common
+import galaxy
 import pulse
+import stories
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SERVICE = "bsky-listener"
@@ -274,8 +276,23 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_file("dashboard.html", "text/html; charset=utf-8")
         if u.path in ("/pulse", "/pulse/"):
             return self.send_file("pulse.html", "text/html; charset=utf-8")
-        if u.path in ("/city", "/city/"):
-            return self.send_file("city.html", "text/html; charset=utf-8")
+        for page in ("city", "story", "galaxy"):
+            if u.path in (f"/{page}", f"/{page}/"):
+                return self.send_file(f"{page}.html", "text/html; charset=utf-8")
+        if u.path in ("/api/public/stories", "/api/public/story", "/api/public/galaxy"):
+            p = {k: v[0] for k, v in parse_qs(u.query).items()}
+            try:
+                if u.path == "/api/public/stories":
+                    data = stories.list_stories(self.ch)
+                elif u.path == "/api/public/story":
+                    data = stories.get_story(self.ch, p.get("uri", ""))
+                else:
+                    data = galaxy.get_galaxy(self.ch, p.get("lang", ""))
+            except ValueError as e:
+                return self.send_json(404, {"error": str(e)})
+            except common.ClickHouseError:
+                return self.send_json(503, {"error": "trend data is offline right now"})
+            return self.send_json(200, data, cache="public, max-age=30")
         if u.path == "/api/public/pulse":
             p = {k: v[0] for k, v in parse_qs(u.query).items()}
             try:

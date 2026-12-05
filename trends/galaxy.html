@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Attention Galaxy · stopslop.so</title>
+<meta name="description" content="A living universe of Bluesky conversations: every galaxy a topic cluster, every star an active account.">
+<meta property="og:title" content="Attention Galaxy · stopslop.so">
+<meta property="og:description" content="Every galaxy a topic. Every star an account. Fly in.">
+<meta property="og:url" content="https://stopslop.so/galaxy">
+<meta name="theme-color" content="#02060c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#02060c;--cy:#38e1ff;--ice:#bff6ff;--amb:#ffb347;--dim:#5b8a9c;--glass:rgba(3,22,34,.46);--edge2:rgba(56,225,255,.14);
+  --mono:"Share Tech Mono",ui-monospace,monospace;--hud:"Rajdhani",system-ui,sans-serif;--disp:"Orbitron","Rajdhani",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ice);font:600 15px/1.35 var(--hud);overflow:hidden;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;cursor:grab;touch-action:none}#stage.drag{cursor:grabbing}#stage.hov{cursor:pointer}#stage canvas{display:block}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(120,230,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65) 100%)}
+.gl{position:absolute;left:0;top:0;white-space:nowrap;transform:translate(-50%,0);text-align:center;transition:opacity .3s}
+.gl .t{font:700 14px var(--disp);letter-spacing:.12em;text-transform:uppercase;text-shadow:0 0 10px currentColor}
+.gl .m{font:12px var(--mono);color:var(--dim)}.gl .m b{color:var(--ice);font-weight:400}
+.gl .e{display:inline-block;margin-top:3px;font:500 10px var(--disp);letter-spacing:.2em;color:#02060c;background:var(--amb);padding:1px 6px;animation:blink 1.2s infinite}
+.sl{position:absolute;left:0;top:0;white-space:nowrap;transform:translate(10px,-50%);font:12.5px var(--mono);color:var(--ice);opacity:0;transition:opacity .4s;text-shadow:0 0 6px #000}
+.sl.on{opacity:1}.sl i{font-style:normal;color:var(--dim)}
+.sl.kw{transform:translate(-50%,-50%);font:700 15px var(--hud);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 0 10px currentColor,0 0 2px #000}
+.sl.kw i{color:var(--amb);font:12px var(--mono)}
+.hud{position:fixed!important;z-index:4;pointer-events:none}.hud>*{pointer-events:auto}
+.panel{background:var(--glass);border:1px solid var(--edge2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));position:relative;padding:12px 14px}
+.panel::before,.panel::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--cy);filter:drop-shadow(0 0 4px var(--cy))}
+.panel::before{left:-1px;top:-1px;border-right:0;border-bottom:0}.panel::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 11px var(--disp);letter-spacing:.22em;color:var(--cy);text-transform:uppercase;margin-bottom:8px}
+.ph span:last-child{font:12px var(--mono);letter-spacing:.05em;color:var(--dim)}
+#brand{left:22px;top:18px}
+#brand h1{margin:0;font:700 clamp(18px,2.1vw,26px)/1 var(--disp);letter-spacing:.16em;color:var(--ice);text-shadow:0 0 14px rgba(56,225,255,.8)}#brand h1 em{font-style:normal;color:var(--cy)}
+#brand .sub{margin-top:7px;font:12.5px var(--mono);color:var(--dim);letter-spacing:.08em;display:flex;gap:14px;flex-wrap:wrap}
+#brand nav{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+#brand nav a{font:500 11px var(--disp);letter-spacing:.18em;color:var(--dim);text-decoration:none;border:1px solid var(--edge2);padding:4px 9px}
+#brand nav a.on,#brand nav a:hover{color:var(--cy);border-color:var(--cy)}
+.live{color:#7dffb2}.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7dffb2;box-shadow:0 0 8px #7dffb2;margin-right:6px;vertical-align:1px;animation:blink 1.6s infinite}
+.demo{color:var(--amb)}.demo::before{background:var(--amb);box-shadow:0 0 8px var(--amb)}
+@keyframes blink{50%{opacity:.25}}
+#stats{right:22px;top:16px;display:flex;gap:10px}
+.stat{min-width:116px;text-align:right}
+.stat b{display:block;font:700 28px/1 var(--disp);color:var(--ice);text-shadow:0 0 12px rgba(56,225,255,.7);font-variant-numeric:tabular-nums}
+.stat small{display:block;font:10.5px var(--disp);letter-spacing:.18em;color:var(--cy);margin-top:6px}
+.stat.e b{color:#ffe2b8;text-shadow:0 0 12px rgba(255,179,71,.7)}.stat.e small{color:var(--amb)}
+#list{left:22px;top:136px;width:290px;max-height:calc(100vh - 260px);overflow:auto;scrollbar-width:thin}
+.grow{display:grid;grid-template-columns:10px 1fr auto;gap:2px 9px;align-items:center;padding:6px;cursor:pointer;border-left:2px solid transparent}
+.grow:hover,.grow.sel{background:rgba(56,225,255,.08);border-left-color:var(--cy)}
+.grow .dot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor;background:currentColor}
+.grow .n{font:700 14.5px var(--hud);text-transform:uppercase;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow .v{font:12.5px var(--mono);color:var(--dim)}
+.grow .br{grid-column:2/4;height:3px;background:rgba(56,225,255,.1)}.grow .br i{display:block;height:100%;box-shadow:0 0 6px currentColor;background:currentColor}
+.grow .tag{font:500 9px var(--disp);letter-spacing:.16em;color:#02060c;background:var(--amb);padding:0 5px;margin-left:6px;vertical-align:2px}
+#detail{right:22px;top:118px;width:370px;max-height:calc(100vh - 210px);overflow:auto;scrollbar-width:thin;opacity:0;transform:translateX(16px);transition:opacity .35s,transform .35s;pointer-events:none}
+#detail.on{opacity:1;transform:none;pointer-events:auto}
+#detail h2{margin:0 0 2px;font:700 22px/1.15 var(--disp);letter-spacing:.05em;text-transform:uppercase;text-shadow:0 0 12px currentColor;overflow-wrap:anywhere}
+#detail>.ph:first-of-type{padding-right:110px}
+.back{position:absolute;right:10px;top:8px;background:none;border:1px solid var(--edge2);color:var(--cy);font:12px var(--mono);height:26px;padding:0 9px;cursor:pointer}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 12px}
+.kp div{background:rgba(56,225,255,.05);border:1px solid var(--edge2);padding:6px 8px}
+.kp b{display:block;font:700 18px var(--disp)}.kp small{font:9.5px var(--disp);letter-spacing:.14em;color:var(--cy)}
+.sec{margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{font:13px var(--mono);border:1px solid var(--edge2);padding:2px 7px;color:var(--ice)}.chips span i{font-style:normal;color:var(--amb);margin-left:4px}
+.li{display:grid;grid-template-columns:1fr auto;gap:8px;font:13px var(--mono);padding:3px 0}
+.li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li b{color:var(--amb);font-weight:400}
+.post{border-left:2px solid var(--cy);background:rgba(56,225,255,.05);padding:7px 9px;margin-bottom:6px}
+.post .w{font:12.5px var(--mono);color:var(--cy);display:flex;justify-content:space-between;gap:8px}
+.post .x{font:14px/1.35 var(--hud);font-weight:500;color:#d6f7ff;margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:6.8em;overflow:hidden}
+.post a{font:11.5px var(--mono);color:var(--cy);text-decoration:none}
+#legend{left:22px;right:22px;bottom:16px;display:flex;justify-content:center;gap:22px;flex-wrap:wrap;font:12.5px var(--mono);color:var(--dim);padding:9px 14px}
+#legend span b{color:var(--ice);font-weight:400}
+#boot{position:fixed;inset:0;z-index:10;background:var(--bg);display:grid;place-items:center;transition:opacity .6s}#boot.off{opacity:0;pointer-events:none}
+#boot pre{font:14px/1.7 var(--mono);color:var(--cy);margin:0;min-width:min(420px,86vw);text-shadow:0 0 8px rgba(56,225,255,.6)}#boot pre b{color:#7dffb2;font-weight:400}
+#err{display:none;position:fixed;inset:0;z-index:11;place-items:center;text-align:center;padding:20px;font:15px var(--mono);color:var(--dim)}
+@media(max-width:1000px){#list{display:none}}
+@media(max-width:820px){
+  #brand{left:14px;top:12px;right:14px}
+  #stats{top:auto;bottom:64px;left:12px;right:12px;gap:6px}.stat{min-width:0;flex:1;padding:8px}.stat b{font-size:20px}.stat small{font-size:9px;letter-spacing:.1em}
+  #detail{left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:58vh;z-index:6}
+  #legend{left:12px;right:12px;bottom:12px;gap:10px;font-size:11px}#legend span:nth-child(n+4){display:none}
+  .gl .m{display:none}.gl .t{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="3D universe where galaxies are topic clusters and stars are accounts"></div>
+<div id="labels"></div><div id="fx"></div>
+<header class="hud" id="brand">
+  <h1>ATTENTION <em>GALAXY</em></h1>
+  <div class="sub"><span id="feed" class="live">LINKING FIREHOSE</span><span id="clockUtc">--:--:-- UTC</span></div>
+  <nav><a href="/pulse">PULSE</a><a href="/city">CITY</a><a href="/story">STORY</a><a href="/galaxy" class="on">GALAXY</a></nav>
+</header>
+<section class="hud" id="stats">
+  <div class="panel stat"><b id="sAcc">—</b><small>ACTIVE ACCOUNTS</small></div>
+  <div class="panel stat"><b id="sGal">—</b><small>GALAXIES</small></div>
+  <div class="panel stat e"><b id="sEm">—</b><small>EMERGING</small></div>
+</section>
+<nav class="hud panel" id="list" aria-label="Galaxies"><div class="ph"><span>Galaxies</span><span>brightness = velocity</span></div><div id="rows"></div></nav>
+<aside class="hud panel" id="detail" aria-live="polite">
+  <button class="back" id="back">◂ UNIVERSE</button>
+  <div class="ph"><span>Galaxy survey</span><span id="dIdx"></span></div>
+  <h2 id="dName"></h2>
+  <div class="kp"><div><small>ACCOUNTS</small><b id="dAcc"></b></div><div><small>VELOCITY</small><b id="dVel"></b></div><div><small>LIFT</small><b id="dLift"></b></div></div>
+  <div class="sec"><div class="ph"><span>Keywords</span><span>lift</span></div><div class="chips" id="dKw"></div></div>
+  <div class="sec"><div class="ph"><span>Emerging narratives</span><span>growth</span></div><div id="dNar"></div></div>
+  <div class="sec"><div class="ph"><span>Influential accounts</span><span>posts / 60m</span></div><div id="dInf"></div></div>
+  <div class="sec"><div class="ph"><span>Original posts</span><span>interactions</span></div><div id="dPosts"></div></div>
+</aside>
+<footer class="hud panel" id="legend">
+  <span>✦ <b>star</b> = active account</span><span>◎ <b>galaxy</b> = topic cluster</span><span>☀ <b>brightness</b> = velocity</span><span>⇢ <b>particles</b> = cross-community</span><span>◌ <b>pulsing ring</b> = emerging</span>
+</footer>
+<div id="boot"><pre id="bootTxt"></pre></div><div id="err"></div>
+<script>
+(()=>{
+'use strict';
+const Q=new URLSearchParams(location.search),REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const API='/api/public/galaxy'+(Q.get('lang')?'?lang='+encodeURIComponent(Q.get('lang')):'');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':Math.round(n).toLocaleString('en');
+const pct=v=>(v>=0?'+':'')+Math.round(v*100)+'%';
+const ago=t=>{const s=Date.now()/1e3-t;return s<5400?Math.round(s/60)+'m ago':Math.round(s/3600)+'h ago'};
+const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+(async()=>{if(REDUCED||Q.has('fast')){$('#boot').classList.add('off');return}
+  for(const l of ['STOPSLOP // ATTENTION GALAXY','MAPPING ACTIVE ACCOUNTS .................. <b>OK</b>','FORMING TOPIC GALAXIES ................... <b>OK</b>','TRACING CROSS-COMMUNITY FLOW ............. <b>OK</b>','IGNITING STARS']){$('#bootTxt').innerHTML+=l+'\n';await new Promise(r=>setTimeout(r,170))}
+  await new Promise(r=>setTimeout(r,250));$('#boot').classList.add('off')})();
+function fail(m){$('#err').style.display='grid';$('#err').textContent=m;$('#boot').classList.add('off')}
+if(!window.THREE){fail('3D engine could not load. Check your connection and reload.');return}
+const T=THREE;let R;try{R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){}
+if(!R){fail('This view needs WebGL, which this browser could not start.');return}
+R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.setClearColor(0x010409,1);$('#stage').appendChild(R.domElement);
+const scene=new T.Scene();const cam=new T.PerspectiveCamera(50,1,.1,4000);
+let composer=null,bloom=null;const EX='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/';
+const loadScript=src=>new Promise((ok,bad)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)});
+(async()=>{try{for(const f of ['shaders/CopyShader.js','shaders/LuminosityHighPassShader.js','postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/ShaderPass.js','postprocessing/UnrealBloomPass.js'])await loadScript(EX+f);
+  composer=new T.EffectComposer(R);composer.addPass(new T.RenderPass(scene,cam));bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth/2,innerHeight/2),1.0,.6,.15);composer.addPass(bloom);resize()}catch(e){composer=null}})();
+const ADD={transparent:true,blending:T.AdditiveBlending,depthWrite:false};
+function tex(ring){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  if(ring){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;g.shadowColor='#fff';g.shadowBlur=10;g.beginPath();g.arc(64,64,54,0,TAU);g.stroke()}
+  else{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.2,'rgba(255,255,255,.4)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)}
+  return new T.CanvasTexture(c)}
+const GLOW=tex(false),RING=tex(true);
+const PAL=['#38e1ff','#a98bff','#ff6ec7','#ffb347','#5dffb0','#6f9bff','#ff7a5c','#e6f56a','#4fd1ff','#c77dff','#ff9fd6','#7dffef'].map(c=>new T.Color(c));
+
+/* background stars + faint nebula */
+{const N=6000,p=new Float32Array(N*3),c=new Float32Array(N*3);for(let i=0;i<N;i++){const r=900+Math.random()*1500,u=Math.random()*TAU,v=Math.acos(2*Math.random()-1);
+  p.set([r*Math.sin(v)*Math.cos(u),r*Math.cos(v),r*Math.sin(v)*Math.sin(u)],i*3);const k=.4+Math.random()*.6;c.set([k*.8,k*.9,k],i*3)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+ scene.add(new T.Points(g,new T.PointsMaterial({size:2.2,map:GLOW,vertexColors:true,sizeAttenuation:true,opacity:.8,...ADD})))}
+
+const starMat=()=>new T.ShaderMaterial({...ADD,uniforms:{uTime:{value:0},uBright:{value:1},uScale:{value:innerHeight*.5},uMap:{value:GLOW},uAlpha:{value:1}},
+  vertexShader:`attribute float aSize;attribute float aSeed;attribute vec3 color;uniform float uTime;uniform float uBright;uniform float uScale;varying vec3 vC;varying float vT;
+  void main(){vC=color;vT=.65+.35*sin(uTime*(.6+aSeed*2.)+aSeed*60.);vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*(.55+.45*uBright)*uScale/-mv.z;}`,
+  fragmentShader:`uniform sampler2D uMap;uniform float uBright;uniform float uAlpha;varying vec3 vC;varying float vT;void main(){vec4 t=texture2D(uMap,gl_PointCoord);gl_FragColor=vec4(vC*t.rgb*(.35+.75*uBright)*vT,t.a*uAlpha);}`});
+
+/* ---------------------------------------------------- galaxies */
+const universe=new T.Group();scene.add(universe);
+const flowLayer=new T.Group();scene.add(flowLayer);
+let data=null,gals=new Map(),focus=null,hovered=null;
+const brightOf=v=>clamp(.55+Math.max(0,v)*.45,.45,1.6);
+function galaxyPos(i,n){const y=1-(i+.5)/n*2,r=Math.sqrt(1-y*y),a=i*2.399963;const R=n<6?220:340;return new T.Vector3(Math.cos(a)*r*R,y*R*.42,Math.sin(a)*r*R)}
+function makeGalaxy(g,i,n){
+  const col=PAL[i%PAL.length],R=30+Math.sqrt(g.accounts)*.95,count=Math.round(clamp(g.accounts*1.4,700,4200)),arms=2+(i%3);
+  const pos=new Float32Array(count*3),c=new Float32Array(count*3),sz=new Float32Array(count),sd=new Float32Array(count);
+  const gauss=()=>{let u=0;for(let k=0;k<4;k++)u+=Math.random();return (u-2)/2};
+  const anchors=[];
+  for(let s=0;s<count;s++){
+    const core=s<count*.18,arm=s%arms,f=core?Math.pow(Math.random(),2)*.25:Math.pow(Math.random(),.75);
+    const r=f*R,ang=r/R*4.2+arm/arms*TAU+gauss()*(core?TAU:.38/(f+.25));
+    pos.set([Math.cos(ang)*r+gauss()*R*.03,gauss()*R*.05*(1-f*.7),Math.sin(ang)*r+gauss()*R*.03],s*3);
+    const k=core?.9:.45+Math.random()*.55,cc=col.clone().lerp(new T.Color('#ffffff'),core?.65:Math.random()*.35);
+    c.set([cc.r*k,cc.g*k,cc.b*k],s*3);sz[s]=(core?2.6+Math.random()*3:1.4+Math.random()*2.6*(Math.random()<.04?3:1));sd[s]=Math.random();
+  }
+  // label anchors: evenly around the disc so names never pile up
+  for(let k=0;k<16;k++){const a=k/16*TAU+(k%2)*.2,r=R*(k%2?.42:.78);anchors.push([Math.cos(a)*r,(Math.random()-.5)*R*.04,Math.sin(a)*r])}
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('color',new T.BufferAttribute(c,3));geo.setAttribute('aSize',new T.BufferAttribute(sz,1));geo.setAttribute('aSeed',new T.BufferAttribute(sd,1));
+  const mat=starMat();const pts=new T.Points(geo,mat);
+  const grp=new T.Group();grp.position.copy(galaxyPos(i,n));grp.rotation.set((Math.random()-.5)*1.1,Math.random()*TAU,(Math.random()-.5)*.9);grp.add(pts);
+  const core=new T.Sprite(new T.SpriteMaterial({map:GLOW,color:col.clone().lerp(new T.Color('#fff'),.5),...ADD}));core.scale.setScalar(R*.9);grp.add(core);
+  const halo=new T.Sprite(new T.SpriteMaterial({map:GLOW,color:col,opacity:.25,...ADD}));halo.scale.setScalar(R*2.6);grp.add(halo);
+  const hit=new T.Mesh(new T.SphereGeometry(R*.9,8,8),new T.MeshBasicMaterial({visible:false}));grp.add(hit);
+  const rings=[0,1,2].map(k=>{const s=new T.Sprite(new T.SpriteMaterial({map:RING,color:PAL[3],opacity:0,...ADD}));s.userData.ph=k/3;universe.add(s);return s});
+  universe.add(grp);
+  const lab=document.createElement('div');lab.className='gl';lab.style.color='#'+col.getHexString();$('#labels').appendChild(lab);
+  const v={g,i,col,R,grp,pts,mat,core,halo,hit,rings,lab,anchors,pos,named:[],alive:1,fade:0};hit.userData.v=v;return v;
+}
+function disposeGalaxy(v){universe.remove(v.grp);v.rings.forEach(r=>universe.remove(r));v.pts.geometry.dispose();v.lab.remove();clearNamed(v)}
+function clearNamed(v){v.named.forEach(o=>{o.el.remove();if(o.sp)v.grp.remove(o.sp)});v.named=[]}
+function nameStars(v){
+  clearNamed(v);const g=v.g,P=v.pos;
+  const place=(cls,html,k,big)=>{const p=new T.Vector3(...v.anchors[k%v.anchors.length]);
+    let sp=null;if(big){sp=new T.Sprite(new T.SpriteMaterial({map:GLOW,color:0xffffff,...ADD}));sp.scale.setScalar(v.R*.09);sp.position.copy(p);v.grp.add(sp)}
+    const el=document.createElement('div');el.className='sl '+cls;el.innerHTML=html;if(cls==='kw')el.style.color='#'+v.col.getHexString();$('#labels').appendChild(el);v.named.push({el,p,sp})};
+  (g.influencers||[]).slice(0,8).forEach((a,k)=>place('',`✦ ${esc(a.account)} <i>${a.posts}</i>`,k*2+1,true));
+  (g.keywords||[]).slice(0,8).forEach((kw,k)=>place('kw',`${esc(kw.term)} <i>×${kw.lift.toFixed(1)}</i>`,k*2,false));
+}
+function applyData(d){
+  data=d;const n=d.galaxies.length,seen=new Set();
+  d.galaxies.forEach((g,i)=>{let v=gals.get(g.label);if(!v){v=makeGalaxy(g,i,n);gals.set(g.label,v)}v.g=g;v.alive=1;seen.add(g.label);
+    v.lab.innerHTML=`<div class="t">${esc(g.label)}</div><div class="m"><b>${fmt(g.accounts)}</b> accounts · ${pct(g.velocity)}</div>${g.emerging?'<span class="e">EMERGING</span>':''}`;
+    if(focus===v)nameStars(v)});
+  for(const [k,v] of gals)if(!seen.has(k))v.alive=0;
+  buildFlows();renderHud();if(focus)select(gals.get(focus.g.label)||null);
+}
+/* cross-community particles */
+let flows=[],fPos,fCol,fGeo,fPts;
+function buildFlows(){
+  if(fPts)scene.remove(fPts);while(flowLayer.children.length)flowLayer.remove(flowLayer.children[0]);
+  const byId={};gals.forEach(v=>{if(v.alive)byId[v.g.id]=v});
+  const max=Math.max(1,...data.flows.map(f=>f.n));flows=[];
+  data.flows.forEach(f=>{const a=byId[f.a],b=byId[f.b];if(!a||!b)return;const w=f.n/max;
+    const A=a.grp.position,B=b.grp.position,M=A.clone().add(B).multiplyScalar(.5);M.y+=A.distanceTo(B)*.22;
+    const curve=new T.QuadraticBezierCurve3(A.clone(),M,B.clone());
+    flowLayer.add(new T.Line(new T.BufferGeometry().setFromPoints(curve.getPoints(48)),new T.LineBasicMaterial({color:a.col.clone().lerp(b.col,.5),opacity:.05+.18*w,...ADD})));
+    flows.push({curve,a,b,w,n:Math.round(8+w*70)})});
+  const N=flows.reduce((s,f)=>s+f.n,0);fPos=new Float32Array(N*3);fCol=new Float32Array(N*3);
+  let i=0;flows.forEach(f=>{f.parts=[];for(let k=0;k<f.n;k++,i++){const t=Math.random();f.parts.push({i,t,sp:(.04+Math.random()*.06)*(Math.random()<.5?1:-1)})}});
+  fGeo=new T.BufferGeometry();fGeo.setAttribute('position',new T.BufferAttribute(fPos,3));fGeo.setAttribute('color',new T.BufferAttribute(fCol,3));
+  fPts=new T.Points(fGeo,new T.PointsMaterial({size:3.2,map:GLOW,vertexColors:true,sizeAttenuation:true,...ADD}));scene.add(fPts);
+}
+
+/* ---------------------------------------------------- HUD */
+function renderHud(){
+  const d=data;$('#feed').textContent=d.demo?'DEMO FEED · OFFLINE PREVIEW':'LIVE · BLUESKY FIREHOSE';$('#feed').className=d.demo?'live demo':'live';
+  $('#sAcc').textContent=fmt(d.accounts_active);$('#sGal').textContent=d.galaxies.length;$('#sEm').textContent=d.galaxies.filter(g=>g.emerging).length;
+  const mx=Math.max(...d.galaxies.map(g=>brightOf(g.velocity)));
+  $('#rows').innerHTML=d.galaxies.map(g=>{const v=gals.get(g.label),c='#'+v.col.getHexString();
+    return `<div class="grow${focus===v?' sel':''}" data-l="${esc(g.label)}" style="color:${c}"><span class="dot"></span><span class="n" style="color:var(--ice)">${esc(g.label)}${g.emerging?'<span class="tag">EMERGING</span>':''}</span><span class="v">${fmt(g.accounts)}</span><span class="br"><i style="width:${brightOf(g.velocity)/mx*100}%"></i></span></div>`}).join('');
+  $('#rows').querySelectorAll('.grow').forEach(r=>r.onclick=()=>select(gals.get(r.dataset.l)));
+}
+function select(v){
+  if(focus&&focus!==v)clearNamed(focus);
+  focus=v||null;document.querySelectorAll('.grow').forEach(r=>r.classList.toggle('sel',!!v&&r.dataset.l===v.g.label));
+  const el=$('#detail');
+  if(!v){el.classList.remove('on');camGoal.target.set(0,0,0);camGoal.dist=BASE;return}
+  const g=v.g,c='#'+v.col.getHexString();
+  $('#dName').textContent=g.label;$('#dName').style.color=c;$('#dIdx').textContent=g.emerging?'EMERGING':'';
+  $('#dAcc').textContent=fmt(g.accounts);$('#dVel').textContent=pct(g.velocity);$('#dLift').textContent='×'+g.lift.toFixed(1);
+  $('#dKw').innerHTML=g.keywords.map(k=>`<span>${esc(k.term)}<i>×${k.lift.toFixed(1)}</i></span>`).join('');
+  $('#dNar').innerHTML=g.narratives.length?g.narratives.map(k=>`<div class="li"><span>${esc(k.term)}</span><b>▲ ${pct(k.velocity)}</b></div>`).join(''):'<div class="li"><span style="color:var(--dim)">Nothing new rising yet</span></div>';
+  $('#dInf').innerHTML=g.influencers.length?g.influencers.slice(0,6).map(a=>`<div class="li"><span>✦ ${esc(a.account)}</span><b>${a.posts}</b></div>`).join(''):'<div class="li"><span style="color:var(--dim)">—</span></div>';
+  $('#dPosts').innerHTML=g.posts.length?g.posts.map(p=>`<div class="post"><div class="w"><span>${esc(p.author)}</span><span>${fmt(p.interactions)} ⇄</span></div>${p.text?`<div class="x">${esc(p.text)}</div>`:''}${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">OPEN ON BLUESKY ↗</a> · `:''}<span style="font:11.5px var(--mono);color:var(--dim)">${p.t?ago(p.t):''}</span></div>`).join(''):'<div class="li"><span style="color:var(--dim)">No widely shared posts yet</span></div>';
+  el.classList.add('on');nameStars(v);
+  const nrm=new T.Vector3(0,1,0).applyQuaternion(v.grp.quaternion);if(nrm.y<0)nrm.negate();
+  const el0=Math.asin(clamp(nrm.y,-1,1))*.85,az0=Math.atan2(nrm.x,nrm.z);
+  camGoal.az=camNow.az+((az0-camNow.az+Math.PI)%TAU+TAU)%TAU-Math.PI;camGoal.el=clamp(el0,.35,1.25);
+  camGoal.target.copy(v.grp.position);camGoal.dist=v.R*(innerWidth<820?4.4:3.0);lastIn=performance.now();
+}
+$('#back').onclick=()=>select(null);addEventListener('keydown',e=>{if(e.key==='Escape')select(null)});
+
+/* ---------------------------------------------------- camera */
+const BASE=innerWidth<820?600:470;
+const camNow={az:.4,el:.35,dist:BASE*1.6,target:new T.Vector3()},camGoal={az:.4,el:.35,dist:BASE,target:new T.Vector3()};
+let drag=null,lastIn=0;const stage=$('#stage'),ray=new T.Raycaster(),mouse=new T.Vector2();
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:camGoal.az,el:camGoal.el,m:0};stage.setPointerCapture(e.pointerId);stage.classList.add('drag')});
+stage.addEventListener('pointermove',e=>{mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.abs(dx)+Math.abs(dy));
+  camGoal.az=drag.az-dx*.005;camGoal.el=clamp(drag.el+dy*.004,-1.2,1.35);lastIn=performance.now()});
+stage.addEventListener('pointerup',e=>{stage.classList.remove('drag');if(drag&&drag.m<6){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);const v=pick();if(v&&v!==focus)select(v);else if(!v)select(null)}drag=null});
+stage.addEventListener('wheel',e=>{e.preventDefault();camGoal.dist=clamp(camGoal.dist*(1+Math.sign(e.deltaY)*.1),20,1600);lastIn=performance.now()},{passive:false});
+function pick(){ray.setFromCamera(mouse,cam);const h=ray.intersectObjects([...gals.values()].filter(v=>v.alive).map(v=>v.hit));return h.length?h[0].object.userData.v:null}
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.fov=w<820?62:50;cam.updateProjectionMatrix();gals.forEach(v=>v.mat.uniforms.uScale.value=h*.5);if(composer){composer.setSize(w,h);bloom&&bloom.resolution.set(w/2,h/2)}}
+addEventListener('resize',resize);resize();
+
+const tmp=new T.Vector3(),clk=new T.Clock();let hovT=0,el=0;
+function proj(v3,node,cls){tmp.copy(v3).project(cam);if(tmp.z>1||Math.abs(tmp.x)>1.1||Math.abs(tmp.y)>1.1){node.style.visibility='hidden';return false}
+  node.style.visibility='';node.style.left=(tmp.x*.5+.5)*innerWidth+'px';node.style.top=(-tmp.y*.5+.5)*innerHeight+'px';return true}
+function frame(t){
+  const dt=Math.min(clk.getDelta(),.05);el+=dt;const sp=REDUCED?.3:1;
+  if(!drag&&!focus&&performance.now()-lastIn>4000)camGoal.az+=dt*.025*sp;
+  const k=1-Math.pow(.04,dt);camNow.az+=(camGoal.az-camNow.az)*k;camNow.el+=(camGoal.el-camNow.el)*k;camNow.dist+=(camGoal.dist-camNow.dist)*k*.6;camNow.target.lerp(camGoal.target,k*.7);
+  cam.position.set(camNow.target.x+Math.sin(camNow.az)*Math.cos(camNow.el)*camNow.dist,camNow.target.y+Math.sin(camNow.el)*camNow.dist,camNow.target.z+Math.cos(camNow.az)*Math.cos(camNow.el)*camNow.dist);cam.lookAt(camNow.target);
+  for(const [key,v] of gals){
+    v.fade+=((v.alive?1:0)-v.fade)*Math.min(1,dt*1.5);if(!v.alive&&v.fade<.02){disposeGalaxy(v);gals.delete(key);continue}
+    const b=brightOf(v.g.velocity)*(hovered===v?1.25:1),dim=focus&&focus!==v?.35:1;
+    v.mat.uniforms.uTime.value=el;v.mat.uniforms.uBright.value=b;v.mat.uniforms.uAlpha.value=v.fade*dim;
+    v.grp.rotation.y+=dt*(.02+Math.max(0,v.g.velocity)*.03)*sp;
+    v.core.material.opacity=clamp(.35+b*.45,0,1)*v.fade*dim;v.core.scale.setScalar(v.R*(.7+b*.35)*(1+Math.sin(el*2+v.i)*.04));v.halo.material.opacity=.18*b*v.fade*dim;
+    v.rings.forEach(r=>{if(!v.g.emerging){r.material.opacity=0;return}const ph=(el*.35+r.userData.ph)%1;r.position.copy(v.grp.position);r.scale.setScalar(v.R*(1+ph*2.4));r.material.opacity=(1-ph)*.55*v.fade*dim});
+    const lp=v.grp.position.clone();lp.y-=v.R*.75;if(proj(lp,v.lab))v.lab.style.opacity=(focus&&focus!==v?.25:1)*v.fade;
+    if(focus===v)v.named.forEach(o=>{const w=o.p.clone().applyMatrix4(v.grp.matrixWorld);if(proj(w,o.el))o.el.classList.add('on')});
+  }
+  if(fPts){flows.forEach(f=>{const ca=f.a.col,cb=f.b.col;f.parts.forEach(p=>{p.t=(p.t+p.sp*dt*sp+1)%1;const q=f.curve.getPoint(p.t);fPos.set([q.x,q.y,q.z],p.i*3);
+      const c=ca.clone().lerp(cb,p.t),a=Math.sin(p.t*Math.PI)*(focus?(focus===f.a||focus===f.b?1:.15):.9);fCol.set([c.r*a,c.g*a,c.b*a],p.i*3)})});
+    fGeo.attributes.position.needsUpdate=fGeo.attributes.color.needsUpdate=true}
+  if(t-hovT>90&&!drag){hovT=t;const h=pick();if(h!==hovered){hovered=h;stage.classList.toggle('hov',!!h)}}
+  (composer||R).render(scene,cam);requestAnimationFrame(frame);
+}
+
+/* ---------------------------------------------------- data */
+function demo(){
+  const H=['skywatch','orbit-notes','datawren','kestrel','polarlens','fieldnotes','nightowl','bytegarden','tidewatch','quietwire','lumen','driftwood','arcadia','signalboost','paperplane','redshift'];
+  const h=()=>H[Math.floor(Math.random()*H.length)]+'-'+Math.floor(Math.random()*90+10)+'.demo';
+  const G=[
+    ['solar storm',9.4,1.6,4800,['aurora','#aurora','northern lights','geomagnetic','kp index','space weather'],['Look north right now, the whole sky over the lake is pulsing green.','Kp 8 confirmed. If you are anywhere above 50°N, go outside.','Phone cameras see it better than your eyes do, try a 3s exposure.']],
+    ['ai agents',5.8,1.1,6200,['agents','#ai','open source','benchmark','tool use','evals'],['We let an agent run our on-call for a week. Here is what broke.','New open-source agent framework just dropped and the evals look honest for once.']],
+    ['game launch',4.6,.8,5400,['launch day','servers','patch notes','#gaming','queue'],['Queue position 41,203. See you all next week.','Day-one patch notes quietly removed the feature everyone wanted.']],
+    ['transit strike',3.4,.5,3900,['strike','trains','commute','union','cancelled'],['No trains on the main line until Thursday. Plan accordingly.']],
+    ['new album',2.9,.4,3100,['album','tracklist','#music','vinyl'],['Track 7 is the best thing they have ever made and I will not be taking questions.']],
+    ['first snow',2.6,.3,2600,['snow','#snow','winter','snowfall','sledding'],['First snow of the season and the dog has lost his mind.']],
+    ['open web',1.7,.1,2200,['bluesky','fediverse','protocol','#atproto','feeds'],['Custom feeds are the most underrated thing on this site.']],
+    ['space launch',6.5,2.2,900,['rocket','liftoff','#space','booster','orbit'],['Booster caught on the first try. Unreal footage.']],
+    ['rate decision',2.1,.15,1800,['inflation','central bank','rates','markets'],['Rates held. Markets shrugged. Thread on what it means for mortgages.']],
+    ['marathon week',1.4,-.3,1400,['marathon','runners','#running','pace'],['Finished in 3:58 after hitting the wall at 32k. Worth it.']],
+  ];
+  const galaxies=G.map(([label,lift,vel,acc,kw,posts],i)=>({id:i,label,lift,velocity:vel,mentions:Math.round(acc*1.8),accounts:acc,emerging:vel>1.4||(acc<1000&&lift>5),
+    keywords:[label,...kw].map((t,k)=>({term:t,lift:+(lift*(k?.5+Math.random()*.7:1)).toFixed(2),recent:Math.round(acc*(1-k*.1))})),
+    narratives:kw.slice(-3).map(t=>({term:t,velocity:+(vel*(.6+Math.random())).toFixed(2),recent:Math.round(acc*.2)})).filter(x=>x.velocity>0),
+    influencers:Array.from({length:7},(_,k)=>({account:h(),posts:Math.max(2,Math.round(28/(k+1)+Math.random()*4))})),
+    posts:posts.map((x,k)=>({author:h(),text:x,interactions:Math.round(acc*.4/(k+1)),t:Math.floor(Date.now()/1e3)-Math.floor(600+Math.random()*9000),link:''}))}));
+  const flows=[[0,5,90],[0,7,140],[1,6,120],[1,2,70],[2,6,30],[3,5,80],[3,8,55],[4,2,25],[1,8,35],[7,1,60],[9,5,20],[4,6,18]].map(([a,b,n])=>({a,b,n}));
+  return {demo:true,generated_at:Math.floor(Date.now()/1e3),accounts_active:galaxies.reduce((s,g)=>s+g.accounts,0),galaxies,flows};
+}
+async function load(){
+  if(!Q.has('demo')){try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(!d.galaxies.length)throw 0;applyData(d);return}catch(e){if(data&&!data.demo)return}}
+  if(!data)applyData(demo());
+}
+setInterval(()=>{$('#clockUtc').textContent=new Date().toISOString().slice(11,19)+' UTC'},1000);
+load();setInterval(load,60000);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

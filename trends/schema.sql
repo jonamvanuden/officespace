@@ -87,3 +87,44 @@ ORDER BY (lang, term, bucket);
 CREATE MATERIALIZED VIEW IF NOT EXISTS bsky.mv_gold_term_hour TO bsky.gold_term_hour AS
 SELECT toStartOfHour(event_time) AS bucket, lang, arrayJoin(terms) AS term, toUInt64(1) AS n
 FROM bsky.silver_posts;
+
+-- ============================================================ SILVER: story graph, accounts, deletions
+ALTER TABLE bsky.silver_posts ADD COLUMN IF NOT EXISTS reply_parent String DEFAULT '';
+ALTER TABLE bsky.silver_posts ADD COLUMN IF NOT EXISTS reply_root   String DEFAULT '';
+ALTER TABLE bsky.silver_posts ADD COLUMN IF NOT EXISTS quote_uri    String DEFAULT '';
+ALTER TABLE bsky.silver_posts ADD INDEX IF NOT EXISTS ix_reply_root reply_root TYPE bloom_filter(0.01) GRANULARITY 4;
+ALTER TABLE bsky.silver_posts ADD INDEX IF NOT EXISTS ix_quote_uri  quote_uri  TYPE bloom_filter(0.01) GRANULARITY 4;
+ALTER TABLE bsky.silver_posts ADD INDEX IF NOT EXISTS ix_did        did        TYPE bloom_filter(0.01) GRANULARITY 4;
+
+CREATE TABLE IF NOT EXISTS bsky.silver_reposts
+(
+    uri         String,
+    did         String,
+    subject_uri String,
+    time_us     UInt64,
+    event_time  DateTime64(6) DEFAULT fromUnixTimestamp64Micro(toInt64(time_us))
+)
+ENGINE = ReplacingMergeTree(time_us)
+PARTITION BY toYYYYMMDD(event_time)
+ORDER BY (subject_uri, uri)
+TTL toDateTime(event_time) + INTERVAL 30 DAY DELETE;
+
+-- deleted posts are hidden from every public view
+CREATE TABLE IF NOT EXISTS bsky.silver_deletes
+(
+    uri     String,
+    time_us UInt64
+)
+ENGINE = ReplacingMergeTree(time_us)
+ORDER BY uri
+TTL toDateTime(intDiv(time_us, 1000000)) + INTERVAL 120 DAY DELETE;
+
+-- did -> handle, from Jetstream identity events and public profile lookups
+CREATE TABLE IF NOT EXISTS bsky.silver_handles
+(
+    did     String,
+    handle  String,
+    time_us UInt64
+)
+ENGINE = ReplacingMergeTree(time_us)
+ORDER BY did;

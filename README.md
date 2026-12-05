@@ -47,4 +47,10 @@ Settings live in `/var/lib/stopslop-trends/config.json`, edited from the dashboa
 
 `trends/city.html` (`/city`) is the Internet City view, built from the same data. Districts are clusters and buildings are topics: height is mentions, width is unique authors, construction speed is acceleration, lit windows are recent activity, traffic between districts follows shared posts, and demolition marks topics that are losing attention. A construction log lists what changed. `/city?demo=1` runs a live simulation.
 
+`trends/story.html` (`/story`, Story Genesis) rebuilds the most-interacted posts of the last 6 h as reply / quote / repost trees (`trends/stories.py`). You can replay a story at 10×, 100× or 1000× speed. Side panels show who started it, which accounts pulled in the most follow-on interactions, when it crossed into other trend clusters, and whether the spread was broad or concentrated in a few accounts.
+
+`trends/galaxy.html` (`/galaxy`, Attention Galaxy) shows each cluster as a galaxy of the accounts talking about it (`trends/galaxy.py`). Brightness is velocity, particles between galaxies are cross-community flow and a pulsing ring marks an emerging cluster. Fly into a galaxy to see its keywords, emerging narratives, most active accounts and most-shared original posts.
+
+For these views the listener also stores reply/quote links on silver posts plus `silver_reposts`, `silver_deletes` (deleted posts are hidden everywhere) and `silver_handles`. Handles that aren't known yet are looked up through Bluesky's public profile API. The dashboard setting *Public pages may show Bluesky handles and public post text* switches the public views to anonymous ids with no post text.
+
 Local dev: `TRENDS_STATE_DIR=/tmp/trends python3 trends/dashboard.py --port 3260 --env-file ./trends.env`

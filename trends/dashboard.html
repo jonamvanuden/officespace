@@ -169,6 +169,7 @@ mark{background:rgba(107,227,255,.2);color:var(--ink);border-radius:3px}
       <label class="mute">Collections into bronze (comma)<input name="collections" style="width:100%;margin-top:4px"></label>
       <label class="mute">Flush every (seconds)<input name="flush_every" type="number" min="1" max="60" style="width:100%;margin-top:4px"></label>
       <label class="mute" style="grid-column:1/-1">Extra stopwords (comma or one per line)<textarea name="extra_stopwords"></textarea></label>
+      <label style="grid-column:1/-1;display:flex;gap:8px;align-items:center"><input type="checkbox" name="public_people" style="height:18px;width:18px"> <span>Public pages (/story, /galaxy) may show Bluesky handles and public post text <span class="mute">— off: anonymous ids, no text</span></span></label>
       <div style="grid-column:1/-1"><div class="mute" style="margin-bottom:6px">Hidden terms (not counted from now on, hidden from trending)</div><div class="chips" id="banChips"></div></div>
       <div style="grid-column:1/-1" class="row"><button class="pri" type="submit">Save settings</button><span id="cfgMsg" class="mute"></span></div>
     </form>
@@ -338,12 +339,12 @@ function renderBans(){
 }
 async function loadConfig(){
   cfg=await api('/api/config');const f=$('#cfgForm');
-  f.langs.value=cfg.langs.join(', ');f.collections.value=cfg.collections.join(', ');f.flush_every.value=cfg.flush_every;f.extra_stopwords.value=cfg.extra_stopwords.join(', ');
+  f.langs.value=cfg.langs.join(', ');f.collections.value=cfg.collections.join(', ');f.flush_every.value=cfg.flush_every;f.extra_stopwords.value=cfg.extra_stopwords.join(', ');f.public_people.checked=cfg.public_people!==false;
   renderBans();
 }
 $('#cfgForm').onsubmit=async e=>{
   e.preventDefault();const f=e.target;
-  try{cfg=await post('/api/config',{langs:list(f.langs.value),collections:list(f.collections.value),flush_every:+f.flush_every.value,extra_stopwords:list(f.extra_stopwords.value)});
+  try{cfg=await post('/api/config',{langs:list(f.langs.value),collections:list(f.collections.value),flush_every:+f.flush_every.value,extra_stopwords:list(f.extra_stopwords.value),public_people:f.public_people.checked});
     $('#cfgMsg').textContent='Saved ✓';setTimeout(()=>$('#cfgMsg').textContent='',3000);loadConfig()}
   catch(err){$('#cfgMsg').innerHTML=`<span class="err">${esc(err.message)}</span>`}
 };

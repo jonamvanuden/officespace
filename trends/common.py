@@ -13,10 +13,11 @@ STATE_DIR = os.environ.get("TRENDS_STATE_DIR", "/var/lib/stopslop-trends")
 
 DEFAULT_CONFIG = {
     "langs": [],                              # silver filter, [] = all
-    "collections": ["app.bsky.feed.post"],    # what lands in bronze
+    "collections": ["app.bsky.feed.post", "app.bsky.feed.repost"],   # what lands in bronze
     "flush_every": 5,                         # seconds
     "ban_terms": [],                          # never counted / hidden from trending
     "extra_stopwords": [],
+    "public_people": True,                    # public pages may show handles + public post text
 }
 
 
@@ -88,6 +89,8 @@ def clean_config(raw: dict) -> dict:
         cfg["flush_every"] = max(1.0, min(60.0, float(raw["flush_every"])))
     if "ban_terms" in raw:
         cfg["ban_terms"] = words(raw["ban_terms"])
+    if "public_people" in raw:
+        cfg["public_people"] = bool(raw["public_people"])
     if "extra_stopwords" in raw:
         cfg["extra_stopwords"] = words(raw["extra_stopwords"])
     return cfg
